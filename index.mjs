@@ -126,6 +126,12 @@ export const tokens = (
 
   if (defines) {
     statements = transform.replaceDefines(statements, rest.defines);
+
+    for (const bank of rest.bankSplits) {
+      bank.statements = transform.replaceDefines(bank.statements, rest.defines);
+      // Bank bytes were generated before the defines were expanded.
+      bank.bytes = statementsToBytes(bank.statements, { bank: true });
+    }
   }
 
   if (stripComments) {
