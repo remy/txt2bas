@@ -706,7 +706,13 @@ export class Statement {
     }
 
     if (token.value === ')') {
+      const wasInIntExpression = this.isIn(INT_EXPRESSION);
       this.popTo(OPEN_PARENS);
+      // An integer expression started inside these parentheses ends here.
+      // Keep integer mode when an enclosing integer expression remains.
+      if (wasInIntExpression && !this.isIn(INT_EXPRESSION)) {
+        this.resetIntExpression();
+      }
     }
     if (token.value === '}') {
       this.popTo(OPEN_BRACES);

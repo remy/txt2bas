@@ -297,6 +297,33 @@ test('int expression encoding', (t) => {
   t.is(token.numeric, 48);
 });
 
+test('integer sub-expression does not suppress following float number data', (t) => {
+  const src = '20 a=(%t)+i*3-2: PRINT a';
+  const expected = '613d282574292b692a330e00000300002d320e00000200003af5610d';
+  t.is(Buffer.from(parseLine(src).slice(4)).toString('hex'), expected);
+});
+
+test('integer sub-expression scope includes nested parentheses', (t) => {
+  const numbers = parseBasic('10 x=((%a(2)+3)+4)*5').tokens
+    .filter((token) => token.name.includes('NUMBER'))
+    .map((token) => [token.numeric, token.integer]);
+  t.deepEqual(numbers, [[2, true], [3, true], [4, false], [5, false]]);
+});
+
+test('float literals are accepted after a closed integer sub-expression', (t) => {
+  const numbers = parseBasic('10 x=(%a+2)*3.5').tokens
+    .filter((token) => token.name.includes('NUMBER'))
+    .map((token) => [token.numeric, token.integer]);
+  t.deepEqual(numbers, [[2, true], [3.5, false]]);
+});
+
+test('parentheses within an outer integer expression preserve integer mode', (t) => {
+  const numbers = parseBasic('10 %x=%a*(2+3)+4').tokens
+    .filter((token) => token.name.includes('NUMBER'))
+    .map((token) => [token.numeric, token.integer]);
+  t.deepEqual(numbers, [[2, true], [3, true], [4, true]]);
+});
+
 test('INT function', (t) => {
   let src, res, token;
   src = '10 LET a=% INT {1}';
